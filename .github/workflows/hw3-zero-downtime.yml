@@ -1,0 +1,26 @@
+name: HW3 zero-downtime redeployment
+
+on:
+  push:
+    branches: [hw3/zero-downtime-evidence]
+
+permissions:
+  contents: read
+
+jobs:
+  redeploy:
+    name: Verify StudySprint blue-green redeployment
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Switch traffic and verify continuous responses
+        run: python3 scripts/hw3_zero_downtime.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hw3-redeployment-evidence
+          path: hw3-evidence/
+          if-no-files-found: error
